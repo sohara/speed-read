@@ -1,5 +1,27 @@
 // Speed Reader - Content Script
 
+// ORP (Optimal Recognition Point) calculation
+// Based on research on where the eye naturally lands for fastest word recognition
+function getORPIndex(word) {
+  const len = word.length;
+  if (len <= 1) return 0;
+  if (len <= 3) return 0;
+  if (len <= 5) return 1;
+  if (len <= 9) return 2;
+  if (len <= 13) return 3;
+  return 4;
+}
+
+// Split word into before/orp/after parts for display
+function splitWordByORP(word) {
+  const orpIndex = getORPIndex(word);
+  return {
+    before: word.slice(0, orpIndex),
+    orp: word[orpIndex] || '',
+    after: word.slice(orpIndex + 1)
+  };
+}
+
 class SpeedReader {
   constructor(words) {
     this.words = words;
@@ -167,8 +189,19 @@ function createModal() {
     <div class="speed-reader-backdrop"></div>
     <div class="speed-reader-modal">
       <button class="speed-reader-close" title="Close (Esc)">&times;</button>
-      <div class="speed-reader-word"></div>
-      <div class="speed-reader-progress"></div>
+      <div class="speed-reader-reading-area">
+        <div class="speed-reader-guide-line guide-top"></div>
+        <div class="speed-reader-word">
+          <span class="word-before"></span>
+          <span class="word-orp"></span>
+          <span class="word-after"></span>
+        </div>
+        <div class="speed-reader-guide-line guide-bottom"></div>
+      </div>
+      <div class="speed-reader-info">
+        <span class="speed-reader-progress"></span>
+        <span class="speed-reader-wpm-indicator"></span>
+      </div>
       <div class="speed-reader-controls">
         <button class="speed-reader-btn play-pause" title="Play/Pause (Space)">
           <span class="play-icon">&#9658;</span>
@@ -190,8 +223,11 @@ function createModal() {
 function showModal(words) {
   const modal = createModal();
 
-  const wordEl = modal.querySelector('.speed-reader-word');
+  const wordBeforeEl = modal.querySelector('.word-before');
+  const wordOrpEl = modal.querySelector('.word-orp');
+  const wordAfterEl = modal.querySelector('.word-after');
   const progressEl = modal.querySelector('.speed-reader-progress');
+  const wpmIndicator = modal.querySelector('.speed-reader-wpm-indicator');
   const playPauseBtn = modal.querySelector('.play-pause');
   const wpmSlider = modal.querySelector('.wpm-slider');
   const wpmDisplay = modal.querySelector('.wpm-display');
@@ -199,19 +235,35 @@ function showModal(words) {
   const closeBtn = modal.querySelector('.speed-reader-close');
   const backdrop = modal.querySelector('.speed-reader-backdrop');
 
+  // Helper to render word with ORP highlighting
+  function renderWord(word) {
+    const parts = splitWordByORP(word);
+    wordBeforeEl.textContent = parts.before;
+    wordOrpEl.textContent = parts.orp;
+    wordAfterEl.textContent = parts.after;
+  }
+
+  // Helper to update WPM indicator
+  function updateWpmIndicator(wpm) {
+    wpmIndicator.textContent = `${wpm} wpm`;
+  }
+
   // Load saved WPM
   chrome.storage.local.get(['wpm'], (result) => {
     if (result.wpm) {
       wpmSlider.value = result.wpm;
       wpmDisplay.textContent = `${result.wpm} wpm`;
+      updateWpmIndicator(result.wpm);
       if (reader) reader.setWPM(result.wpm);
+    } else {
+      updateWpmIndicator(300);
     }
   });
 
   reader = new SpeedReader(words);
 
   reader.onUpdate = (word, index, total) => {
-    wordEl.textContent = word;
+    renderWord(word);
     progressEl.textContent = `${index + 1} / ${total.toLocaleString()}`;
   };
 
@@ -220,7 +272,7 @@ function showModal(words) {
   };
 
   // Initial display
-  wordEl.textContent = reader.getCurrentWord();
+  renderWord(reader.getCurrentWord());
   progressEl.textContent = `1 / ${words.length.toLocaleString()}`;
 
   function updatePlayPauseState(isPlaying) {
@@ -237,6 +289,7 @@ function showModal(words) {
     const wpm = parseInt(e.target.value, 10);
     reader.setWPM(wpm);
     wpmDisplay.textContent = `${wpm} wpm`;
+    updateWpmIndicator(wpm);
     chrome.storage.local.set({ wpm });
   });
 
@@ -264,6 +317,7 @@ function showModal(words) {
         const newWpmUp = reader.adjustWPM(25);
         wpmSlider.value = newWpmUp;
         wpmDisplay.textContent = `${newWpmUp} wpm`;
+        updateWpmIndicator(newWpmUp);
         chrome.storage.local.set({ wpm: newWpmUp });
         break;
       case 'ArrowLeft':
@@ -272,6 +326,7 @@ function showModal(words) {
         const newWpmDown = reader.adjustWPM(-25);
         wpmSlider.value = newWpmDown;
         wpmDisplay.textContent = `${newWpmDown} wpm`;
+        updateWpmIndicator(newWpmDown);
         chrome.storage.local.set({ wpm: newWpmDown });
         break;
       case 'Escape':

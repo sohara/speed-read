@@ -20,17 +20,16 @@
 
 .speed-reader-modal {
   position: relative;
-  width: 90%;
-  max-width: 800px;
-  background: #1a1a1a;
+  width: 80vw;
+  height: 80vh;
+  background: #000000;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 60px 40px 40px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 30px;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .speed-reader-close {
@@ -50,6 +49,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 10;
+  opacity: 1;
 }
 
 .speed-reader-close:hover {
@@ -57,31 +58,129 @@
   color: #fff;
 }
 
+/* Hide close button when playing */
+.speed-reader-overlay.is-playing .speed-reader-close {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.speed-reader-overlay.is-playing:hover .speed-reader-close {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Reading area with guide lines */
+.speed-reader-reading-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  position: relative;
+}
+
+/* Vertical guide lines */
+.speed-reader-guide-line {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  background: #333333;
+  transform: translateX(-50%);
+}
+
+.speed-reader-guide-line.guide-top {
+  top: 0;
+  height: calc(50% - 60px);
+}
+
+.speed-reader-guide-line.guide-bottom {
+  bottom: 0;
+  height: calc(50% - 60px);
+}
+
+/* Word display with ORP - fixed focal point */
 .speed-reader-word {
-  font-size: 5rem;
-  font-weight: 600;
-  color: #ffffff;
-  text-align: center;
-  min-height: 1.2em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 6rem;
+  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.02em;
-  word-break: break-word;
-  max-width: 100%;
+  position: relative;
+  z-index: 1;
+  width: 100%;
 }
 
-.speed-reader-progress {
-  font-size: 1rem;
-  color: #666;
+.word-before {
+  width: calc(50% - 0.3em);
+  text-align: right;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.word-orp {
+  color: #e74c3c;
+  flex-shrink: 0;
+  width: 0.6em;
+  text-align: center;
+}
+
+.word-after {
+  width: calc(50% - 0.3em);
+  text-align: left;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+/* Info bar (progress + WPM indicator) */
+.speed-reader-info {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 20px;
+  font-size: 0.875rem;
+  color: #666666;
   font-variant-numeric: tabular-nums;
+  z-index: 5;
 }
 
+.speed-reader-progress,
+.speed-reader-wpm-indicator {
+  color: #666666;
+}
+
+/* Controls */
 .speed-reader-controls {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 20px;
   padding: 16px 24px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(26, 26, 26, 0.95);
   border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  z-index: 10;
+}
+
+/* Hide controls when playing */
+.speed-reader-overlay.is-playing .speed-reader-controls {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Show controls on hover when playing */
+.speed-reader-overlay.is-playing:hover .speed-reader-controls {
+  opacity: 1;
+  visibility: visible;
 }
 
 .speed-reader-btn {
@@ -177,12 +276,20 @@
 /* Responsive adjustments */
 @media (max-width: 600px) {
   .speed-reader-modal {
-    padding: 50px 20px 30px;
-    gap: 20px;
+    width: 95vw;
+    height: 90vh;
   }
 
   .speed-reader-word {
     font-size: 3rem;
+  }
+
+  .speed-reader-guide-line.guide-top {
+    height: calc(50% - 40px);
+  }
+
+  .speed-reader-guide-line.guide-bottom {
+    height: calc(50% - 40px);
   }
 
   .speed-reader-controls {
@@ -190,9 +297,16 @@
     justify-content: center;
     gap: 12px;
     padding: 12px 16px;
+    bottom: 20px;
   }
 
   .wpm-slider {
     width: 120px;
+  }
+
+  .speed-reader-info {
+    bottom: 10px;
+    right: 10px;
+    font-size: 0.75rem;
   }
 }

@@ -136,6 +136,68 @@ Refined the spec/plan.md with specific design details from Focus Reader screensh
 
 ---
 
+## 2026-01-14: Phase 2 Implementation
+
+### ORP (Optimal Recognition Point) Highlighting
+
+Implemented the core ORP functionality:
+
+**content.js changes:**
+- Added `getORPIndex(word)` function - calculates optimal letter position based on word length
+- Added `splitWordByORP(word)` function - splits word into before/orp/after parts
+- Updated modal HTML structure with three spans for ORP display
+- Added vertical guide lines (`.speed-reader-guide-line`)
+- Added WPM indicator in bottom-right corner (visible during playback)
+
+**content.css changes:**
+- Modal now 80vw × 80vh (reading dominates the screen)
+- Pure black background (`#000000`)
+- Serif font: Georgia at 6rem
+- Word display uses flexbox to keep ORP letter centered:
+  - `.word-before` - right-aligned, white text
+  - `.word-orp` - coral red (`#e74c3c`), fixed position
+  - `.word-after` - left-aligned, white text
+- Vertical guide lines: 1px `#333333` above/below word
+- Minimal mode: controls hidden during playback, visible on hover
+- Info bar (progress + WPM) positioned bottom-right, muted gray
+
+### How the Fixed Focal Point Works
+
+The key insight: words slide left/right so the red ORP letter is ALWAYS at screen center.
+
+```
+Short word:   |  t  |he
+Long word:    st| r |ange
+Very long:  int| e |rnationally
+```
+
+The vertical guide lines (1px dark gray) extend from top/bottom and meet at the ORP letter, creating a crosshair effect that anchors your eye.
+
+### Bug Fixes
+
+**Word clipping issue:**
+Initial implementation used `max-width: 50%` and `overflow: hidden` on word parts, which clipped longer words.
+
+**ORP not centered:**
+The red ORP letter was moving around instead of staying fixed at screen center. Fixed by using fixed-width containers:
+- `.word-before`: `width: calc(50% - 0.3em)`, right-aligned
+- `.word-orp`: `width: 0.6em`, centered (fixed position)
+- `.word-after`: `width: calc(50% - 0.3em)`, left-aligned
+
+This ensures the red letter is always at the exact center of the modal, with words sliding left/right around it.
+
+### Testing
+1. Go to `chrome://extensions` → refresh Speed Reader
+2. Open any article and start reading
+3. Verify:
+   - Words display with red highlighted letter
+   - Red letter stays fixed at center
+   - Guide lines visible above/below
+   - Controls hide during playback
+   - Controls appear on hover
+
+---
+
 ## Notes
 
 ### ORP Algorithm Reference
