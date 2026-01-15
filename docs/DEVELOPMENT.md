@@ -104,6 +104,38 @@ See `spec/plan.md` for full implementation plan:
 
 ---
 
+## 2026-01-14: Design Spec Refinement
+
+### Detailed Design Capture
+Refined the spec/plan.md with specific design details from Focus Reader screenshots:
+
+**Color Palette Defined:**
+| Element | Value |
+|---------|-------|
+| Background (reading) | `#000000` pure black |
+| ORP highlight | `#e74c3c` coral red |
+| Primary text | `#ffffff` white |
+| Secondary text | `#666666` muted gray |
+| Guide lines | `#333333` subtle dark gray |
+
+**Key Design Decisions:**
+1. **Modal size**: 80% of viewport (width and height) - reading should dominate
+2. **Typography**: Serif font (Georgia) - letters more distinct at speed
+3. **Minimal mode**: Hide all controls during playback, only word + guide lines + tiny WPM visible
+4. **Pure black**: Background goes from charcoal to pure black during active reading
+
+**Guide Lines:**
+- 1px vertical lines extending from top/bottom edges
+- Aligned with center of ORP letter
+- Very subtle (`#333333`) to not distract
+
+### Updated Plan Structure
+- Phase 2: ORP calculation, fixed focal point, guide lines
+- Phase 3: Modal size (80%), minimal reading mode, typography, progress display
+- Phase 4: Future features (font size, chunks, themes, full-screen, stats)
+
+---
+
 ## Notes
 
 ### ORP Algorithm Reference

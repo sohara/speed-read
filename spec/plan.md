@@ -9,6 +9,35 @@ Based on the "Focus Reader" app design, which implements scientifically-backed s
 - Fixed focal point positioning
 - Minimal distraction-free reading mode
 
+### Design Reference (from Focus Reader)
+
+**Color Palette:**
+| Element | Value | Notes |
+|---------|-------|-------|
+| Background (reading) | `#000000` | Pure black during active reading |
+| Background (controls) | `#1a1a1a` | Charcoal for UI elements |
+| ORP highlight | `#e74c3c` | Warm coral/salmon red, not harsh |
+| Primary text | `#ffffff` | Pure white for word display |
+| Secondary text | `#666666` | Muted gray for WPM indicator |
+| Guide lines | `#333333` | Very subtle dark gray |
+
+**Typography:**
+- Serif font family (Georgia, Times New Roman, or similar)
+- Large word display (~6-8rem for the main word)
+- Letters have distinct shapes at high speed with serifs
+
+**Layout:**
+- Modal takes up **80% of viewport** (both width and height)
+- Word display centered vertically and horizontally
+- Vertical guide lines extend from top/bottom edges toward the word
+- WPM indicator: small, muted, bottom-right corner
+
+**Reading Mode Aesthetic:**
+- Extremely minimal during playback
+- Only visible: word + guide lines + tiny WPM
+- Controls hidden while playing (reappear on pause/hover)
+- Pure black background creates focus tunnel effect
+
 ## Current Implementation (v1.0)
 
 ### Completed Features
@@ -59,6 +88,7 @@ Position words so the ORP letter is always at the exact same screen location.
 - Split word into three parts: `before | ORP | after`
 - Use CSS flexbox with fixed-width center area
 - `before` right-aligned, `ORP` centered, `after` left-aligned
+- The ORP letter position is FIXED - words slide left/right to align
 
 **HTML Structure:**
 ```html
@@ -75,19 +105,22 @@ Position words so the ORP letter is always at the exact same screen location.
   display: flex;
   justify-content: center;
   align-items: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 6rem;
 }
 .word-before {
   text-align: right;
-  min-width: 200px;
+  flex: 1;
+  color: #ffffff;
 }
 .word-orp {
-  color: #e74c3c; /* Red */
-  width: 40px;
-  text-align: center;
+  color: #e74c3c; /* Coral red */
+  flex-shrink: 0;
 }
 .word-after {
   text-align: left;
-  min-width: 200px;
+  flex: 1;
+  color: #ffffff;
 }
 ```
 
@@ -104,25 +137,44 @@ Subtle lines above and below the focal point to anchor the eye.
 
 ## Phase 3: UI Polish
 
-### 3.1 Minimal Reading Mode
+### 3.1 Modal Size & Layout
+The modal should dominate the viewport during reading:
+
+```css
+.speed-reader-modal {
+  width: 80vw;
+  height: 80vh;
+  /* Centered via flexbox on overlay */
+}
+```
+
+- **80% width and height** - reading is the main focus
+- Pure black background (`#000000`) during playback
+- Backdrop blur on the remaining 20% visible page
+
+### 3.2 Minimal Reading Mode
 When playback starts, hide controls and show only:
 - The word with ORP highlight
-- WPM indicator (bottom-right corner, small and muted)
-- Guide lines
+- Vertical guide lines
+- WPM indicator (bottom-right corner, small `#666666` text)
 
-Controls reappear on:
-- Pause
-- Mouse movement (after 2s idle, fade out again)
-- Hover near bottom of modal
+**Control visibility:**
+- Hidden while playing
+- Reappear on pause
+- Reappear on mouse movement (fade out after 2s idle)
+- Always visible when hovering near bottom of modal
 
-### 3.2 Typography
-- Switch to serif font (Georgia, or similar) for better letter distinction
-- Larger word display (~6-8rem)
-- Higher contrast (pure white on pure black during reading)
+### 3.3 Typography
+Per design reference:
+- Serif font: `Georgia, 'Times New Roman', serif`
+- Word size: `6rem` (adjust based on word length if needed)
+- Pure white (`#ffffff`) on pure black (`#000000`)
+- ORP letter in coral red (`#e74c3c`)
 
-### 3.3 Progress Display
-- Word count and percentage: "Word 42 of 1,337 (3%)"
-- Optional: thin progress bar at bottom edge
+### 3.4 Progress Display
+- Muted text showing: `42 / 1,337` (current word / total)
+- Position: near WPM indicator or top corner
+- Color: `#666666` (same as WPM, very subtle)
 
 ---
 
