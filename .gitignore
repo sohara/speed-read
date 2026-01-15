@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Local claude settings (permissions are machine-specific)
+.claude/settings.local.json
+
+# Claude plans (temporary)
+.claude/plans/

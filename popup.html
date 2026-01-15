@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 280px;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 6px;
+    }
+
+    .description {
+      font-size: 13px;
+      color: #888;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .shortcuts {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .shortcuts h2 {
+      font-size: 12px;
+      font-weight: 500;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .shortcut {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #888;
+      padding: 4px 0;
+    }
+
+    .shortcut kbd {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Speed Reader</h1>
+  <p class="description">
+    Extract and read any article word-by-word at your own pace. Select text or let it auto-detect article content.
+  </p>
+  <button id="start">Start Reading</button>
+
+  <div class="shortcuts">
+    <h2>Keyboard Shortcuts</h2>
+    <div class="shortcut">
+      <span>Play / Pause</span>
+      <kbd>Space</kbd>
+    </div>
+    <div class="shortcut">
+      <span>Speed Up</span>
+      <kbd>→</kbd> <kbd>↑</kbd>
+    </div>
+    <div class="shortcut">
+      <span>Slow Down</span>
+      <kbd>←</kbd> <kbd>↓</kbd>
+    </div>
+    <div class="shortcut">
+      <span>Restart</span>
+      <kbd>R</kbd>
+    </div>
+    <div class="shortcut">
+      <span>Close</span>
+      <kbd>Esc</kbd>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

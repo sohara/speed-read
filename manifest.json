@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Speed Reader",
+  "version": "1.0.0",
+  "description": "Read any article word-by-word at your own pace with RSVP speed reading",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "storage",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ],
+  "commands": {
+    "start-speed-reader": {
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "Start Speed Reader"
+    }
+  }
+}
